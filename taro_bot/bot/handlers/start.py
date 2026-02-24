@@ -24,7 +24,7 @@ async def cmd_start(message: Message, state: FSMContext):
     async with async_session() as session:
         user = await crud.get_user(session, message.from_user.id)
 
-    if user and user.birth_date:
+    if user and user.name:
         await message.answer(
             f"🌙 *С возвращением, {user.name}!*\n\n"
             "Звёзды ждали тебя. Чем могу помочь сегодня?",
@@ -62,6 +62,16 @@ async def process_birth_date(message: Message, state: FSMContext):
     data = await state.get_data()
     name = data.get("name", message.from_user.first_name)
     birth_date = message.text.strip()
+    
+    # Validate date format
+    import re
+    if not re.match(r'\d{1,2}\.\d{1,2}\.\d{4}', birth_date):
+        await message.answer(
+            "📅 Пожалуйста, введи дату в формате ДД.ММ.ГГГГ\n"
+            "Например: 15.03.1990",
+            parse_mode="Markdown"
+        )
+        return
 
     zodiac = get_zodiac(birth_date)
     life_path = calculate_life_path(birth_date)

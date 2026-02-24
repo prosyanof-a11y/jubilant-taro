@@ -2,6 +2,7 @@ from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.filters import Command
 from aiogram.fsm.context import FSMContext
+import logging
 
 from db.models import async_session
 from db import crud
@@ -49,11 +50,18 @@ async def free_chat(message: Message, state: FSMContext):
     # Show typing
     await message.bot.send_chat_action(message.chat.id, "typing")
 
-    response = await ask_luna(
-        user_message=message.text,
-        user_profile=user_profile,
-        history=history
-    )
+    try:
+        response = await ask_luna(
+            user_message=message.text,
+            user_profile=user_profile,
+            history=history
+        )
+    except Exception as e:
+        logging.error(f"Error calling ask_luna: {e}")
+        response = (
+            "🔮 *Извини, произошла ошибка.*\n\n"
+            "Попробуй ещё раз немного позже."
+        )
 
     # Save to history
     async with async_session() as session:

@@ -2,6 +2,7 @@ from aiogram import Router, F
 from aiogram.types import Message, CallbackQuery
 from aiogram.fsm.context import FSMContext
 from aiogram.fsm.state import State, StatesGroup
+import logging
 
 from db.models import async_session
 from db import crud
@@ -14,7 +15,6 @@ router = Router()
 
 class SpreadStates(StatesGroup):
     waiting_for_question = State()
-    spread_type_selected = State()
 
 
 # ─── SPREAD MENU ──────────────────────────────────────────────────────────────
@@ -84,12 +84,20 @@ async def process_question(message: Message, state: FSMContext):
         user_msg += f" Мой вопрос: {question}"
 
     # Ask Luna
-    interpretation = await ask_luna(
-        user_message=user_msg,
-        user_profile=user_profile,
-        history=history,
-        spread_data=spread_data
-    )
+    try:
+        interpretation = await ask_luna(
+            user_message=user_msg,
+            user_profile=user_profile,
+            history=history,
+            spread_data=spread_data
+        )
+    except Exception as e:
+        logger = logging.getLogger(__name__)
+        logger.error(f"Error calling ask_luna: {e}")
+        interpretation = (
+            "🔮 *Извини, произошла ошибка при чтении карт.*\n\n"
+            "Попробуй ещё раз или задай другой вопрос."
+        )
 
     # Save to DB
     async with async_session() as session:

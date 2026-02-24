@@ -100,8 +100,15 @@ def calculate_life_path(birth_date: str) -> int:
 def get_zodiac(birth_date: str) -> str:
     """Get zodiac sign from DD.MM.YYYY."""
     try:
-        parts = birth_date.replace("-", ".").split(".")
-        day, month = int(parts[0]), int(parts[1])
+        # Normalize separators
+        normalized = birth_date.replace("-", ".").replace("/", ".")
+        parts = normalized.split(".")
+        if len(parts) < 2:
+            return "неизвестно"
+        day = int(parts[0])
+        month = int(parts[1])
+        if month < 1 or month > 12 or day < 1 or day > 31:
+            return "неизвестно"
         zodiacs = [
             (1, 20, "Козерог"), (2, 19, "Водолей"), (3, 20, "Рыбы"),
             (4, 20, "Овен"), (5, 21, "Телец"), (6, 21, "Близнецы"),

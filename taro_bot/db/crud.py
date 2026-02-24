@@ -14,6 +14,11 @@ async def get_or_create_user(session: AsyncSession, telegram_id: int, name: str)
         session.add(user)
         await session.commit()
         await session.refresh(user)
+    elif name and user.name != name:
+        # Update name if provided and different
+        user.name = name
+        await session.commit()
+        await session.refresh(user)
     return user
 
 
